@@ -207,26 +207,61 @@ nav.tabs svg{width:22px;height:22px}
 .st.bad{background:var(--red-soft);border-color:#f7cccc}
 .st.bad .l{color:#a01818}
 .st.bad .v{color:#b91c1c}
-@media print{
-  header.app, nav.tabs, .actions, .back, .visitor-bar, .search, .chips, button, .toast, .sheet-bg {display:none !important}
-  body{background:#fff;padding:0;font-size:12px}
-  .wrap{max-width:none;padding:0 6px}
-  .card,.kpi{box-shadow:none;border-color:#dfe6e8;break-inside:avoid}
-  .tbl-wrap{overflow:visible}
-  .section-title{margin:12px 0 6px}
-}
-@media print{
-  header.app,.bottom-nav,.back,.noprint,.visitor-bar,#toast{display:none!important}
-  body{background:#fff;padding:0}
-  .flyer{box-shadow:none!important;border:0!important;margin:0!important}
-}
+/* ---- offer flyer ---- */
+.flyer{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.14);margin-top:12px}
+.fly-head{background:linear-gradient(150deg,#0f766e,#0b5b55 60%,#094a45);color:#fff;padding:18px 16px 16px}
+.fly-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fly-brand{font-size:11px;opacity:.85;font-weight:700}
+.fly-title{font-size:21px;font-weight:800;margin-top:2px}
+.fly-pct{background:rgba(255,255,255,.16);border-radius:12px;padding:7px 10px;text-align:center;flex:0 0 auto}
+.fly-pct-n{font-size:18px;font-weight:800}
+.fly-pct-l{font-size:9px;font-weight:700;opacity:.9}
+.fly-sub{margin-top:10px;font-size:11.5px;opacity:.92}
+.fly-grid{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fbfdfd}
 .fly-item{background:#fff;border:1px solid #e7edef;border-radius:14px;padding:9px;text-align:center;position:relative}
 .fly-img{display:flex;justify-content:center;margin-bottom:6px}
+.ph{position:relative;display:inline-block;overflow:hidden;border-radius:14px;background:#fff}
 .fly-name{font-size:11px;font-weight:800;line-height:1.35;min-height:30px}
 .fly-prices{margin-top:4px;display:flex;justify-content:center;gap:6px;align-items:baseline}
 .fly-old{white-space:nowrap;font-size:10.5px;color:#94a3b8;text-decoration:line-through;font-weight:700}
 .fly-new{white-space:nowrap;font-size:14.5px;font-weight:800;color:#0f766e}
 .fly-badge{position:absolute;top:7px;left:7px;background:#dc2626;color:#fff;font-size:9.5px;font-weight:800;border-radius:8px;padding:2px 6px}
+.fly-note{padding:12px 14px;background:#fff;border-top:1px dashed #e7edef}
+.fly-note-t{font-weight:800;font-size:12.5px;margin-bottom:3px}
+.fly-note-b{font-size:11.5px;color:#475569;line-height:1.6}
+.fly-foot{padding:10px 14px 14px;background:#fff;border-top:1px dashed #e7edef;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#64748b;font-weight:700}
+.fly-foot-b{font-weight:800;color:#0f766e}
+@media print{
+  @page{size:A4 portrait;margin:8mm}
+  header.app,.tabs,.bottom-nav,.back,.noprint,.visitor-bar,#toast{display:none!important}
+  body{background:#fff;padding:0;margin:0}
+  .wrap{max-width:none;padding:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .flyer{margin:0!important;border-radius:0!important;box-shadow:none!important;height:276mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;display:grid;grid-template-rows:auto 1fr auto auto}
+  .fly-head{padding:5mm 9mm 4mm;background:#fff!important;color:#0b5b55!important;border-top:7mm solid #0f766e;border-bottom:1px solid #cfe7e4}
+  .fly-brand{color:#0f766e!important;opacity:1}
+  .fly-pct{background:#fff!important;color:#0f766e!important;border:1.2mm solid #0f766e}
+  .fly-pct-l{opacity:1}
+  .fly-badge{background:#fff!important;color:#dc2626!important;border:0.5mm solid #dc2626}
+  .fly-item{border:0.4mm solid #dfe7e9}
+  .fly-brand{font-size:12pt}
+  .fly-title{font-size:25pt;line-height:1.15}
+  .fly-sub{font-size:11pt;margin-top:3mm}
+  .fly-pct{padding:3mm 5mm;border-radius:4mm}
+  .fly-pct-n{font-size:19pt}
+  .fly-pct-l{font-size:9pt}
+  .fly-grid{padding:4mm 6mm;gap:3mm;align-content:start;grid-auto-rows:min-content}
+  .fly-item{padding:4mm;border-radius:4mm}
+  .fly-img{margin-bottom:3mm}
+  .fly-name{font-size:11pt;min-height:0;line-height:1.3}
+  .fly-old{font-size:10pt}
+  .fly-new{font-size:17pt}
+  .fly-badge{font-size:10pt;padding:1.2mm 2.6mm;top:3.5mm;left:3.5mm;border-radius:3mm}
+  .fly-note{padding:4mm 9mm}
+  .fly-note-t{font-size:11.5pt}
+  .fly-note-b{font-size:10.5pt}
+  .fly-foot{font-size:10pt;padding:3mm 9mm}
+}
 </style>
 </head>
 <body>
@@ -1390,35 +1425,44 @@ function monthEnd(){
   const e = new Date(d.getFullYear(), d.getMonth()+1, 0);
   return ymd(e);
 }
+function itemPhoto(code, size){
+  const sz = size||120;
+  const p = IMG_POS[code];
+  if(p && SPRITES[p[0]]){
+    const s = SPRITES[p[0]], k = sz/160;
+    return '<span class="ph" style="width:'+sz+'px;height:'+sz+'px">'+
+      '<img src="assets/sprites/'+s.f+'" alt="" style="position:absolute;left:'+(-p[1]*sz)+'px;top:'+(-p[2]*sz)+'px;width:'+(s.w*k)+'px;height:'+(s.h*k)+'px;max-width:none">'+
+    '</span>';
+  }
+  const it = itemObj(code)||{};
+  const c = deptColor(it.dept||'');
+  return '<span class="avatar" style="width:'+sz+'px;height:'+sz+'px;border-radius:'+Math.round(sz*0.14)+'px;background:'+c.bg+';color:'+c.fg+'">'+esc(code)+'</span>';
+}
 function viewFlyer(){
   const lines = offerLines().filter(l=>l.band.disc>0).sort((a,b)=>(IMG_POS[b.it.code]?1:0)-(IMG_POS[a.it.code]?1:0) || a.days-b.days).slice(0,6);
   const items = lines.map(l=>
     '<div class="fly-item">'+
-      '<div class="fly-img">'+itemThumb(l.it.code, 74, 12)+'</div>'+
+      '<div class="fly-img">'+itemPhoto(l.it.code, 120)+'</div>'+
       '<div class="fly-name">'+esc(l.it.name)+'</div>'+
-      '<div class="fly-prices"><span class="fly-old">'+money(l.it.sell)+'</span>'+
-      '<span class="fly-new">'+money(l.newSell)+'</span></div>'+
+      '<div class="fly-prices"><span class="fly-old">'+money(l.it.sell)+'</span><span class="fly-new">'+money(l.newSell)+'</span></div>'+
       '<div class="fly-badge">خصم '+l.band.disc+'٪</div>'+
     '</div>').join('');
   return backTo('#/offers','رجوع للعروض')+
-  '<div style="margin-top:10px" class="noprint"><button class="btn" style="width:100%" onclick="window.print()">حفظ / طباعة PDF</button></div>'+
-  '<div class="flyer" style="margin-top:12px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.14)">'+
-    '<div style="background:linear-gradient(150deg,#0f766e,#0b5b55 60%,#094a45);color:#fff;padding:18px 16px 16px">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center">'+
-        '<div><div style="font-size:11px;opacity:.85;font-weight:700">هايبر ماركت</div>'+
-        '<div style="font-size:21px;font-weight:800;margin-top:2px">عروض قرب الانتهاء</div></div>'+
-        '<div style="background:rgba(255,255,255,.16);border-radius:12px;padding:7px 10px;text-align:center">'+
-          '<div style="font-size:18px;font-weight:800">٣٥٪</div><div style="font-size:9px;font-weight:700;opacity:.9">لحد</div></div>'+
+  '<div class="noprint" style="margin-top:10px"><button class="btn" style="width:100%" onclick="window.print()">حفظ / طباعة PDF</button></div>'+
+  '<div class="flyer">'+
+    '<div class="fly-head">'+
+      '<div class="fly-row">'+
+        '<div><div class="fly-brand">هايبر ماركت</div><div class="fly-title">عروض قرب الانتهاء</div></div>'+
+        '<div class="fly-pct"><div class="fly-pct-n">٣٥٪</div><div class="fly-pct-l">لحد</div></div>'+
       '</div>'+
-      '<div style="margin-top:10px;font-size:11.5px;opacity:.92">على مجموعة مختارة من الأصناف — والكمية محدودة</div>'+
+      '<div class="fly-sub">على مجموعة مختارة من الأصناف — والكمية محدودة</div>'+
     '</div>'+
-    '<div style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fbfdfd">'+
-      (items || '<div class="empty">مفيش أصناف عليها خصم دلوقتي</div>')+
+    '<div class="fly-grid">'+(items || '<div class="empty">مفيش أصناف عليها خصم دلوقتي</div>')+'</div>'+
+    '<div class="fly-note">'+
+      '<div class="fly-note-t">ليه العرض ده؟</div>'+
+      '<div class="fly-note-b">أصناف قرب تنتهي صلاحيتها، بنبيعها بخصم بدل ما تتحوّل خسارة. العرض ساري لحد '+esc(prettyDate(monthEnd()))+' أو لحد ما الكمية تخلص.</div>'+
     '</div>'+
-    '<div style="padding:10px 14px 14px;background:#fff;border-top:1px dashed #e7edef;display:flex;justify-content:space-between;align-items:center">'+
-      '<div style="font-size:11px;color:#64748b;font-weight:700">العرض ساري من '+esc(prettyDate(TODAY))+' لـ '+esc(prettyDate(monthEnd()))+'</div>'+
-      '<div style="font-size:11px;font-weight:800;color:#0f766e">الهايبر الأساسي</div>'+
-    '</div>'+
+    '<div class="fly-foot"><div>العرض ساري لحد <bdi>'+esc(prettyDate(monthEnd()))+'</bdi></div><div class="fly-foot-b">الهايبر الأساسي</div></div>'+
   '</div>'+
   '<div class="hint noprint" style="margin-top:10px">ده العرض جاهز للطباعة أو الحفظ PDF — الأصناف والأسعار بتتحدّث من الخطة تلقائيًا.</div>';
 }
