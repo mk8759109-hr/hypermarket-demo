@@ -191,6 +191,7 @@ nav.tabs svg{width:22px;height:22px}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ---------- v2 additions ---------- */
+.thumb{object-fit:cover;flex:0 0 auto;background:#eef2f3;display:block}
 .pill{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;margin-inline-start:6px}
 .pill.green{background:var(--green-soft);color:#166534}
 .pill.amber{background:var(--amber-soft);color:#8a5300}
@@ -436,7 +437,7 @@ function buildModel(){
       manager:str(x['المسؤول']), notes:str(x['ملاحظات']), local:false}));
   DB.items = (r.items||[]).map(x=>({code:str(x['كود الصنف']), name:str(x['اسم الصنف']), dept:str(x['كود القسم']),
       unit:str(x['الوحدة']), cost:num(x['سعر الشراء']), sell:num(x['سعر البيع']),
-      stock:num(x['الكمية الحالية']), min:num(x['الحد الأدنى']), local:false}));
+      stock:num(x['الكمية الحالية']), min:num(x['الحد الأدنى']), note:str(x['ملاحظات']), local:false}));
   DB.cashiers = (r.cashiers||[]).map(x=>({code:str(x['كود الكاشير']), name:str(x['الاسم']), dept:str(x['كود القسم']), shift:str(x['الوردية'])}));
   const allInv = (r.invoices||[]).map(x=>({no:str(x['رقم الفاتورة']), date:str(x['التاريخ']).slice(0,10), time:str(x['الوقت']),
       dept:str(x['كود القسم']), cashier:str(x['كود الكاشير']), items:num(x['عدد الأصناف']),
@@ -482,6 +483,16 @@ const cashierName = c => (DB.cashiers.find(d=>d.code===c)||{}).name || c;
 const itemName = c => (DB.items.find(d=>d.code===c)||{}).name || c;
 const itemObj = c => DB.items.find(d=>d.code===c) || null;
 const supplierName = c => (DB.suppliers.find(d=>d.code===c)||{}).name || c;
+const ITEM_IMAGES = {T09:'assets/items/T09.jpg', T10:'assets/items/T10.jpg', T11:'assets/items/T11.jpg',
+                     T12:'assets/items/T12.jpg', T13:'assets/items/T13.jpg', T14:'assets/items/T14.jpg'};
+function itemThumb(code, size, radius){
+  const src = ITEM_IMAGES[code];
+  const sz = size||44, rd = radius||12;
+  if(src) return '<img class="thumb" src="'+src+'" alt="" loading="lazy" width="'+sz+'" height="'+sz+'" style="width:'+sz+'px;height:'+sz+'px;border-radius:'+rd+'px" onerror="this.style.display=\'none\'">';
+  const it = itemObj(code) || {};
+  const c = deptColor(it.dept||'');
+  return '<div class="avatar" style="width:'+sz+'px;height:'+sz+'px;border-radius:'+rd+'px;background:'+c.bg+';color:'+c.fg+'">'+esc(code)+'</div>';
+}
 
 /* ================= roles / scope ================= */
 function isVisitor(){ return SESSION && SESSION.role==='visitor'; }
@@ -915,7 +926,7 @@ function itemRows(q){
   return list.map(x=>{
     const s = stockStatus(x.i);
     return '<a class="row" href="#/item/'+encodeURIComponent(x.i.code)+'">'+
-    '<div class="avatar" style="background:'+deptColor(x.i.dept).bg+';color:'+deptColor(x.i.dept).fg+'">'+esc(x.i.code)+'</div>'+
+    itemThumb(x.i.code, 44, 12)+
     '<div class="grow"><div class="t">'+esc(x.i.name)+'</div>'+
     '<div class="s">'+esc(deptName(x.i.dept))+' • '+money(x.i.sell)+' • مخزون '+fmt(x.i.stock)+'</div></div>'+
     pill(s.label, s.cls)+'</a>';
@@ -959,8 +970,9 @@ function viewItem(code){
   backTo('#/items','رجوع للأصناف')+
   '<div class="card pad" style="margin-top:10px">'+
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">'+
+      '<div style="display:flex;gap:10px;align-items:center">'+itemThumb(it.code, 58, 14)+
       '<div><div style="font-weight:800;font-size:17px">'+esc(it.name)+'</div>'+
-      '<div class="dept-sub">'+esc(it.code)+' • '+esc(deptName(it.dept))+' • '+esc(it.unit)+'</div></div>'+
+      '<div class="dept-sub">'+esc(it.code)+' • '+esc(deptName(it.dept))+' • '+esc(it.unit)+'</div></div></div>'+
       (canEdit()?'<button class="btn" style="padding:8px 11px;font-size:12px" onclick="openEditItem(\''+esc(it.code)+'\')">تعديل</button>':'')+
     '</div>'+
     '<div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap">'+
@@ -969,6 +981,7 @@ function viewItem(code){
       '<div><div style="font-size:10.5px;color:var(--muted);font-weight:800">هامش الربح</div><div class="mono" style="font-weight:800;color:#166534">'+money(mg.margin)+' ('+mg.pct+'%)</div></div>'+
       '<div><div style="font-size:10.5px;color:var(--muted);font-weight:800">المخزون</div><div class="mono" style="font-weight:800">'+fmt(it.stock)+' '+esc(it.unit)+' '+pill(st.label, st.cls)+'</div></div>'+
     '</div>'+
+    (it.note ? '<div class="hint" style="margin-top:10px">📝 '+esc(it.note)+'</div>' : '')+
   '</div>'+
   '<div class="kpis">'+
     kpi('الكمية المباعة', fmt(s.qty)+' '+esc(it.unit), 'من كل الفواتير','teal')+
@@ -1008,7 +1021,7 @@ function viewStock(){
     const list = items.filter(i=> STOCK_FILTER==='low' ? i.stock<=i.min : (STOCK_FILTER==='out' ? i.stock<=0 : true))
       .sort((a,b)=> (a.stock-a.min) - (b.stock-b.min));
     body = list.length ? list.map(i=>{ const st=stockStatus(i);
-        return '<a class="row" href="#/item/'+encodeURIComponent(i.code)+'"><div class="avatar" style="background:'+deptColor(i.dept).bg+';color:'+deptColor(i.dept).fg+'">'+esc(i.code)+'</div>'+
+        return '<a class="row" href="#/item/'+encodeURIComponent(i.code)+'">'+itemThumb(i.code, 44, 12)+
         '<div class="grow"><div class="t">'+esc(i.name)+'</div><div class="s">'+esc(deptName(i.dept))+' • الحد الأدنى '+fmt(i.min)+' '+esc(i.unit)+'</div></div>'+
         '<div style="text-align:left"><div class="v mono">'+fmt(i.stock)+'</div><div class="s">'+esc(i.unit)+'</div></div>'+pill(st.label, st.cls)+'</a>'; }).join('')
       : '<div class="empty">مفيش أصناف في التصنيف ده</div>';
@@ -1412,7 +1425,7 @@ function viewMargins(){
     .sort((a,b)=>a.mg.pct-b.mg.pct);
   const bad = rows.filter(x=>x.mg.pct<=0);
   const body = rows.map(x=>'<a class="row" href="#/item/'+encodeURIComponent(x.it.code)+'">'+
-      '<div class="avatar" style="background:'+(x.mg.pct<=0?'#fdeaea':'#fef3e2')+';color:'+(x.mg.pct<=0?'#b91c1c':'#8a5300')+'">'+esc(x.it.code)+'</div>'+
+      itemThumb(x.it.code, 44, 12)+
       '<div class="grow"><div class="t">'+esc(x.it.name)+'</div>'+
       '<div class="s">بيع '+money(x.mg.sell)+' • شراء '+money(x.mg.cost)+' • هامش '+money(x.mg.margin)+'</div></div>'+
       pill(x.mg.pct+'%', x.mg.pct<=0?'red':'amber')+'</a>').join('');
